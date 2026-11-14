@@ -26,12 +26,12 @@ check('the package-root README.md is byte-identical to the plugin\'s',
 check('LF line endings', strpos($readme, "\r") === false);
 check('the top block is the agreed shape',
     strpos($readme, "# Authorize.Net Accept.js Payments\n\nVersion " . ltrim($version, 'v')
-        . " \u{00B7} Zen Cart 1.5.8 through 3.0.0 \u{00B7} PHP 7.4 through 8.5 \u{00B7} GPL v3 \u{00B7} by My Zen Cart Host (dbltoe)\n\n") === 0);
+        . " \u{00B7} Zen Cart 1.5.8 through 3.0.0 \u{00B7} PHP 7.4 through 8.5 \u{00B7} GPL v2 \u{00B7} by My Zen Cart Host (dbltoe)\n\n") === 0);
 check('it says how to open it once installed',
     strpos($readme, "Once it's installed, a superuser can open this guide from the **ReadMe** button in Plugin Manager.") !== false);
-check('it names the license: GPL version 3, with the GNU URL',
-    strpos($readme, 'GNU General Public License, version 3') !== false && strpos($readme, 'https://www.gnu.org/licenses/gpl-3.0.html') !== false);
-check('no GPL version 2 left in it', preg_match('~GPL[ -]?v?2|gpl-2\.0|General Public License,? v(ersion )?2~i', $readme) === 0);
+check('it names the license: GPL version 2, with the GNU URL',
+    strpos($readme, 'GNU General Public License, version 2') !== false && strpos($readme, 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.html') !== false);
+check('no GPL version 3 left in it', preg_match('~GPL[ -]?v?3(?![.\d])|gpl-3\.0|General Public License,? v(ersion )?3(?![.\d])~i', $readme) === 0);
 check('it ends with Changelog and License', preg_match('~\n## Changelog\n\nSee `CHANGELOG\.md`\..*\n\n## License\n\n~', $readme) === 1);
 
 section('only the Markdown the admin page renders');
@@ -65,7 +65,7 @@ check('it reads only the plugin\'s own README.md', strpos($page, "dirname(__DIR_
 check('it outputs only the escaped Markdown render',
     substr_count($page, 'echo ') === 1 && strpos($page, '<?php echo $anaReadmeHtml; ?>') !== false);
 check('it has no script', stripos($page, '<script') === false);
-check('it carries the GPL v3 header', strpos($page, '@license  https://www.gnu.org/licenses/gpl-3.0.html GNU General Public License v3.0') !== false);
+check('it carries the GPL v2 header', strpos($page, '@license  https://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU General Public License v2.0') !== false);
 check('it is not registered as an admin page (the installer leaves admin_pages alone)',
     strpos((string)file_get_contents($PLUGIN . '/Installer/ScriptedInstaller.php'), 'authorizenet_accept_readme') === false);
 
@@ -141,8 +141,8 @@ check('both changelogs lead with this version',
     preg_match('~^## (v[0-9.]+)~m', (string)file_get_contents($ROOT . '/CHANGELOG.md'), $c1) === 1 && $c1[1] === $version
     && preg_match('~^(v[0-9.]+) \(~m', (string)file_get_contents($PLUGIN . '/changelog.txt'), $c2) === 1 && $c2[1] === $version);
 $license = (string)file_get_contents($ROOT . '/LICENSE');
-check('LICENSE is the GNU GPL version 3 text, with the GNU URL and no zen-cart.com URL',
-    strpos($license, 'Version 3, 29 June 2007') !== false && strpos($license, 'Version 2, June 1991') === false
+check('LICENSE is the GNU GPL version 2 text, with the GNU URL and no zen-cart.com URL',
+    strpos($license, 'Version 2, June 1991') !== false && strpos($license, 'Version 3, 29 June 2007') === false
     && strpos($license, 'gnu.org') !== false && strpos($license, 'zen-cart.com') === false);
 foreach (['README.md', 'docs/INSTALL.md', 'docs/DESIGN.md', 'docs/SUPPORT_THREAD.md'] as $doc) {
     $text = (string)file_get_contents($ROOT . '/' . $doc);
@@ -151,7 +151,7 @@ foreach (['README.md', 'docs/INSTALL.md', 'docs/DESIGN.md', 'docs/SUPPORT_THREAD
 }
 foreach (['docs/INSTALL.md', 'docs/CONFIGURATION.md', 'docs/COMPATIBILITY.md', 'docs/CUSTOMIZING.md', 'docs/DESIGN.md', 'docs/PLUGIN_LIBRARY_LISTING.md', 'docs/SUPPORT_THREAD.md', 'for_zen_cart_1.5.8_to_2.0.x/README.txt'] as $doc) {
     $text = (string)file_get_contents($ROOT . '/' . $doc);
-    check("$doc has no readme.html and no GPL version 2", stripos($text, 'readme.html') === false && preg_match('~GPL[ -]?v?2|gpl-2\.0~i', $text) === 0);
+    check("$doc has no readme.html and no GPL version 3", stripos($text, 'readme.html') === false && preg_match('~GPL[ -]?v?3(?![.\d])|gpl-3\.0~i', $text) === 0);
 }
 
 section('the packaged copy');

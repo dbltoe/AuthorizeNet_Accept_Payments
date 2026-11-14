@@ -1,6 +1,6 @@
 # Authorize.Net Accept.js Payments
 
-Version 1.0.6 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v3 · by My Zen Cart Host (dbltoe)
+Version 1.0.6 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by My Zen Cart Host (dbltoe)
 
 Card payments through Authorize.Net's current JSON API with Accept.js tokenization: the card number and security code are tokenized in the customer's browser and never posted to your store. It's a drop-in successor to the Authorize.net AIM module that ships with Zen Cart, with the same card fields on the same payment page, plus a transaction history and refund, capture and void tools on the order page.
 
@@ -154,7 +154,7 @@ Install this module alongside AIM, test it, then remove AIM under Modules > Paym
 
 Upload the new version's folder beside the old one, so both the old folder and `zc_plugins/AuthorizeNetAccept/v1.0.6/` are present, then in Plugin Manager select the plugin and click **Upgrade**. Modules > Payment keeps its settings and credentials. Delete the old version folder afterwards.
 
-**Version 1.0.6** moves the plugin to the GNU General Public License, version 3, and replaces readme.html with this guide: the ReadMe button in Plugin Manager now opens it inside the admin, for superusers, in its own window. No payment, checkout or settings changes.
+**Version 1.0.6** replaces readme.html with this guide: the ReadMe button in Plugin Manager now opens it inside the admin, for superusers, in its own window. No payment, checkout or settings changes.
 
 ## Removing and uninstalling
 
@@ -174,10 +174,10 @@ Questions and problem reports go to the plugin's thread on the Zen Cart forum (h
 
 ## Changelog
 
-See `CHANGELOG.md`. Version 1.0.6 moves the plugin to the GNU General Public License, version 3, and replaces readme.html with this guide, opened from the ReadMe button in Plugin Manager.
+See `CHANGELOG.md`. Version 1.0.6 replaces readme.html with this guide, opened from the ReadMe button in Plugin Manager.
 
 ## License
 
-Authorize.Net Accept.js Payments is free software under the GNU General Public License, version 3 (https://www.gnu.org/licenses/gpl-3.0.html); the full text is in `LICENSE`. Copyright © 2026 My Zen Cart Host (dbltoe).
+Authorize.Net Accept.js Payments is free software under the GNU General Public License, version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html); the full text is in `LICENSE`. Copyright © 2026 My Zen Cart Host (dbltoe).
 
 Authorize.Net and Accept.js are trademarks of their owner; this plugin isn't affiliated with or endorsed by Authorize.Net.

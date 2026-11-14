@@ -206,9 +206,9 @@ section('license');
 check('the readme names the GPL license', preg_match('~GNU General Public License~', (string)file_get_contents($PLUGIN . '/README.md')) === 1);
 $noHeader = array_values(array_filter($files, static function ($p) {
     return strtolower(pathinfo($p, PATHINFO_EXTENSION)) === 'php'
-        && strpos((string)file_get_contents($p), 'https://www.gnu.org/licenses/gpl-3.0.html GNU General Public License v3.0') === false;
+        && strpos((string)file_get_contents($p), 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU General Public License v2.0') === false;
 }));
-report('every PHP file, the bridge files included, carries the GPL v3 header', array_map('rel', $noHeader));
+report('every PHP file, the bridge files included, carries the GPL v2 header', array_map('rel', $noHeader));
 
 section('CSRF and confirmation');
 check('the three order-page forms are drawn with the security-token flag', substr_count($adminSrc, "'post', '', true)") === 3);

@@ -95,4 +95,4 @@ this module's notifier seams.
 - Version: v1.0.6
 - Zen Cart versions: v158, v200, v210, v220, v230, v300
 - PHP: 7.4 through 8.5
-- License: GPL-3.0
+- License: GPL-2.0
