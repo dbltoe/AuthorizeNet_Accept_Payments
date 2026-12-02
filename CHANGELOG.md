@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.6 (2026-11-11)
+## v1.0.6 (2026-12-02)
 
 - **readme.html is replaced by README.md.** The ReadMe button in Plugin
   Manager opens it inside the admin, for superusers only, in its own window
@@ -10,6 +10,8 @@
   changes.
 - Upgrading: put the `v1.0.6` folder beside the old one and click Upgrade in
   Plugin Manager; Modules > Payment keeps its settings and credentials.
+- The guide has a Donations section.
+- The author is listed as myZenCartZone.com (dbltoe).
 
 ## v1.0.5 (2026-11-04)
 
