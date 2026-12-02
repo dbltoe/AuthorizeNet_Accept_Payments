@@ -80,4 +80,4 @@ Cart forum: https://www.zen-cart.com/threads/207341?page=1#post-1347112
 
 ## License
 
-GPL-2.0. Copyright (c) 2026 My Zen Cart Host (dbltoe).
+GPL-2.0. Copyright (c) 2026 myZenCartZone.com (dbltoe).

@@ -112,7 +112,7 @@ return [
         . 'Authorize, capture, refund and void from the order page, with a transaction history per order. '
         . 'Install it here, then enable and configure it under Modules &gt; Payment.'
         . $anaLinks,
-    'pluginAuthor' => 'My Zen Cart Host (dbltoe)',
+    'pluginAuthor' => 'myZenCartZone.com (dbltoe)',
     'pluginId' => 2459, // Plugins Library ID since 2026-10-06 (the earlier 2261 was shared with another plugin)
     'zcVersions' => ['v158', 'v200', 'v210', 'v220', 'v230', 'v300'],
     'changelog' => 'changelog.txt',

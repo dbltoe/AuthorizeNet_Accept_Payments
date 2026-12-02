@@ -1,6 +1,6 @@
 # Authorize.Net Accept.js Payments
 
-Version 1.0.6 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by My Zen Cart Host (dbltoe)
+Version 1.0.6 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
 
 Card payments through Authorize.Net's current JSON API with Accept.js tokenization: the card number and security code are tokenized in the customer's browser and never posted to your store. It's a drop-in successor to the Authorize.net AIM module that ships with Zen Cart, with the same card fields on the same payment page, plus a transaction history and refund, capture and void tools on the order page.
 
@@ -185,6 +185,6 @@ See `CHANGELOG.md`. Version 1.0.6 replaces readme.html with this guide, opened f
 
 ## License
 
-Authorize.Net Accept.js Payments is free software under the GNU General Public License, version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html); the full text is in `LICENSE`. Copyright © 2026 My Zen Cart Host (dbltoe).
+Authorize.Net Accept.js Payments is free software under the GNU General Public License, version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html); the full text is in `LICENSE`. Copyright © 2026 myZenCartZone.com (dbltoe).
 
 Authorize.Net and Accept.js are trademarks of their owner; this plugin isn't affiliated with or endorsed by Authorize.Net.

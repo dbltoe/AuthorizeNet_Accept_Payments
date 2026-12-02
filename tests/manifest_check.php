@@ -57,7 +57,7 @@ check('pluginVersion matches the directory: ' . $manifest['pluginVersion'], ltri
 check('the module reports the same version', strpos(file_get_contents($PLUGIN . '/catalog/includes/modules/payment/authorizenet_accept.php'), "const VERSION = '" . ltrim($version, 'v') . "'") !== false);
 
 section('author attribution');
-check('author is the agreed string', $manifest['pluginAuthor'] === 'My Zen Cart Host (dbltoe)');
+check('author is the agreed string', $manifest['pluginAuthor'] === 'myZenCartZone.com (dbltoe)');
 check('author fits the varchar(64) columns', strlen($manifest['pluginAuthor']) <= 64);
 check('name fits the varchar(255) column', strlen($manifest['pluginName']) <= 255);
 

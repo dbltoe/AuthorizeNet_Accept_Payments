@@ -26,7 +26,7 @@ check('the package-root README.md is byte-identical to the plugin\'s',
 check('LF line endings', strpos($readme, "\r") === false);
 check('the top block is the agreed shape',
     strpos($readme, "# Authorize.Net Accept.js Payments\n\nVersion " . ltrim($version, 'v')
-        . " \u{00B7} Zen Cart 1.5.8 through 3.0.0 \u{00B7} PHP 7.4 through 8.5 \u{00B7} GPL v2 \u{00B7} by My Zen Cart Host (dbltoe)\n\n") === 0);
+        . " \u{00B7} Zen Cart 1.5.8 through 3.0.0 \u{00B7} PHP 7.4 through 8.5 \u{00B7} GPL v2 \u{00B7} by myZenCartZone.com (dbltoe)\n\n") === 0);
 check('it says how to open it once installed',
     strpos($readme, "Once it's installed, a superuser can open this guide from the **ReadMe** button in Plugin Manager.") !== false);
 check('it names the license: GPL version 2, with the GNU URL',
