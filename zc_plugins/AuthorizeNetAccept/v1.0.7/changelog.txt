@@ -1,5 +1,23 @@
 Authorize.Net Accept.js Payments -- changelog
 
+v1.0.7 (2026-12-04)
+- Fixed: an occasional "Accept.js is not loaded correctly" on the first click
+  of Continue or Confirm, which went away on a second or third click.
+  Authorize.Net's Accept.js arrives in two parts and the module treated it as
+  ready when only the first had loaded. It now waits for the whole library,
+  and quietly tries once more if Authorize.Net still answers "not ready".
+  Reported in the support thread (post #14).
+- The library is fetched as soon as Authorize.net is the selected payment
+  method or a card field gets the focus, instead of at the click. Other
+  payment methods still never cause the download.
+- A failed download is retried once, and a later click starts with a fresh
+  download; before, it stayed failed until the page was reloaded.
+- If Authorize.Net never answers, the customer gets the usual message after
+  30 seconds and can try again.
+- Checkout script only. No payment, settings or database changes.
+- Upgrading: put the v1.0.7 folder beside the old one and click Upgrade in
+  Plugin Manager; Modules > Payment keeps its settings and credentials.
+
 v1.0.6 (2026-12-02)
 - readme.html is replaced by README.md. The ReadMe button in Plugin Manager
   opens it inside the admin, for superusers only, in its own window; it is no

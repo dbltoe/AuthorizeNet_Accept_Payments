@@ -29,9 +29,19 @@
  * "<code>:ready" event on the document, carrying the API, so an add-on can
  * put its button back after a re-render.
  *
- * The Accept.js SDK is loaded from Authorize.Net on demand. It is the only
- * script that may touch the card fields, and Authorize.Net requires it to be
- * served from their host; there is no local copy by design.
+ * The Accept.js SDK is loaded from Authorize.Net as soon as this module is the
+ * selected payment method (or a card field gets the focus), so it is in place
+ * before the customer clicks. It is the only script that may touch the card
+ * fields, and Authorize.Net requires it to be served from their host; there
+ * is no local copy by design.
+ *
+ * Ready means more than "Accept.dispatchData exists" (since 1.0.7)
+ * ----------------------------------------------------------------
+ * Accept.js is a small loader. It defines Accept.dispatchData at once, as a
+ * stand-in that answers E_WC_03 "Accept.js is not loaded correctly", and then
+ * fetches AcceptCore.js, which puts the real function in its place and sets
+ * window.isReady. The script waits for that flag; a click that arrives first
+ * waits with it instead of being answered by the stand-in.
  *
  * @package  AuthorizeNetAccept
  * @license  https://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU General Public License v2.0
@@ -50,7 +60,7 @@ if (!isset($anaScriptConfig) || !is_array($anaScriptConfig)) {
 
     var cfg = <?= json_encode($anaScriptConfig, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     var code = cfg.code;
-    var state = { pending: false, tokenizedAt: 0 };
+    var state = { pending: false, preloading: false, tokenizedAt: 0 };
     var acceptDescriptor = cfg.acceptDescriptor || 'COMMON.ACCEPT.INAPP.PAYMENT';
     var walletKey = cfg.walletStorageKey || (code + '_wallet');
     var walletTtl = cfg.walletTtlMs || 900000;
@@ -277,36 +287,81 @@ if (!isset($anaScriptConfig) || !is_array($anaScriptConfig)) {
         }
     }
 
+    // Accept.js defines dispatchData before AcceptCore.js has replaced it with
+    // the real one; window.isReady is set by Authorize.Net when that is done.
+    function sdkReady() {
+        return !!(window.Accept && typeof window.Accept.dispatchData === 'function' && window.isReady === true);
+    }
+
+    // Asks for the SDK (once per page, whoever asks) and waits until it can
+    // tokenize. A download that fails is taken out of the page and asked for
+    // once more; onReady or onFail is called exactly once.
     function loadSdk(onReady, onFail) {
-        if (window.Accept && typeof window.Accept.dispatchData === 'function') {
+        if (sdkReady()) {
             onReady();
             return;
         }
         var marker = 'data-' + code + '-sdk';
-        var tag = document.querySelector('script[' + marker + ']');
-        if (!tag) {
-            tag = document.createElement('script');
-            tag.type = 'text/javascript';
-            tag.charset = 'utf-8';
-            tag.src = cfg.scriptUrl;
-            tag.setAttribute(marker, '1');
-            tag.addEventListener('error', function () { onFail(); });
-            document.head.appendChild(tag);
+        var deadline = Date.now() + 15000;
+        var requests = 0, settled = false, timer = 0, tag = null;
+
+        function drop() {
+            if (!tag) { return; }
+            tag.removeEventListener('error', failed);
+            if (tag.parentNode) { tag.parentNode.removeChild(tag); }
+            tag = null;
         }
-        var waited = 0;
-        var timer = window.setInterval(function () {
-            waited += 100;
-            if (window.Accept && typeof window.Accept.dispatchData === 'function') {
-                window.clearInterval(timer);
+        function settle(ok) {
+            if (settled) { return; }
+            settled = true;
+            window.clearInterval(timer);
+            if (ok) {
+                if (tag) { tag.removeEventListener('error', failed); }
                 onReady();
-            } else if (waited >= 15000) {
-                window.clearInterval(timer);
+            } else {
+                drop(); // the next try starts with a fresh download
                 onFail();
+            }
+        }
+        function failed() {
+            drop();
+            if (requests < 2 && Date.now() + 500 < deadline) {
+                window.setTimeout(request, 500);
+            } else {
+                settle(false);
+            }
+        }
+        function request() {
+            if (settled) { return; }
+            tag = document.querySelector('script[' + marker + ']');
+            if (!tag) {
+                requests++;
+                tag = document.createElement('script');
+                tag.type = 'text/javascript';
+                tag.charset = 'utf-8';
+                tag.src = cfg.scriptUrl;
+                tag.setAttribute(marker, '1');
+                tag.addEventListener('error', failed);
+                document.head.appendChild(tag);
+            } else {
+                tag.addEventListener('error', failed);
+            }
+        }
+
+        request();
+        timer = window.setInterval(function () {
+            if (sdkReady()) {
+                settle(true);
+            } else if (Date.now() >= deadline) {
+                settle(false);
             }
         }, 100);
     }
 
-    function tokenize(card, done) {
+    // Accept.js answers that mean "not ready yet" rather than "this card is wrong".
+    var acceptNotReady = { E_WC_03: true, E_WC_14: true };
+
+    function tokenize(card, done, isRetry) {
         var secureData = {
             authData: { clientKey: cfg.clientKey, apiLoginID: cfg.apiLoginID },
             cardData: {
@@ -319,15 +374,33 @@ if (!isset($anaScriptConfig) || !is_array($anaScriptConfig)) {
         if (card.cvv) { secureData.cardData.cardCode = card.cvv; }
         if (cfg.zip) { secureData.cardData.zip = String(cfg.zip).slice(0, 20); }
 
-        window.Accept.dispatchData(secureData, function (response) {
-            var messages = [], fieldId = '', i, suffix;
+        // An answer that never comes must not leave the button dead.
+        var answered = false;
+        var watchdog = window.setTimeout(function () {
+            if (answered) { return; }
+            answered = true;
+            showMessage(cfg.text.failed, true);
+            done(false);
+        }, 30000);
+
+        function answer(response) {
+            var messages = [], fieldId = '', notReady = false, i, suffix;
+            if (answered) { return; }
+            answered = true;
+            window.clearTimeout(watchdog);
             if (!response || !response.messages || response.messages.resultCode === 'Error' || !response.opaqueData) {
                 if (response && response.messages && response.messages.message) {
                     for (i = 0; i < response.messages.message.length; i++) {
                         messages.push(response.messages.message[i].text);
+                        if (acceptNotReady[response.messages.message[i].code] === true) { notReady = true; }
                         suffix = acceptFieldFor[response.messages.message[i].code];
                         if (suffix && !fieldId) { fieldId = code + suffix; }
                     }
+                }
+                if (notReady && !isRetry) {
+                    // One quiet second try; the customer still sees the working message.
+                    window.setTimeout(function () { tokenize(card, done, true); }, 1000);
+                    return;
                 }
                 showMessage(messages.length ? messages.join(' ') : cfg.text.failed, true, fieldId);
                 done(false);
@@ -342,7 +415,24 @@ if (!isset($anaScriptConfig) || !is_array($anaScriptConfig)) {
             state.tokenizedAt = Date.now();
             showMessage('');
             done(true);
-        });
+        }
+
+        try {
+            window.Accept.dispatchData(secureData, answer);
+        } catch (e) {
+            answer(null);
+        }
+    }
+
+    // Fetches the SDK before it is needed, and only when this module is the
+    // one in use: a store's other payment methods never cause the download.
+    // A failure here is silent; the click asks again and reports it.
+    function preloadSdk() {
+        if (state.preloading || !isSelected() || walletTokenPresent() || sdkReady()) {
+            return;
+        }
+        state.preloading = true;
+        loadSdk(function () { state.preloading = false; }, function () { state.preloading = false; });
     }
 
     function submitControlFor(target) {
@@ -402,11 +492,24 @@ if (!isset($anaScriptConfig) || !is_array($anaScriptConfig)) {
         ownerField.addEventListener('input', clearToken);
     }
 
-    // Choosing another payment method drops a waiting wallet token.
+    // Choosing another payment method drops a waiting wallet token; choosing
+    // this one fetches the SDK ahead of the click.
     document.addEventListener('change', function (event) {
         var target = event.target;
-        if (target && target.name === 'payment' && target.value !== code) {
-            clearWalletToken();
+        if (target && target.name === 'payment') {
+            if (target.value !== code) {
+                clearWalletToken();
+            } else {
+                preloadSdk();
+            }
+        }
+    }, true);
+
+    // So does starting on the card fields.
+    document.addEventListener('focusin', function (event) {
+        var target = event.target;
+        if (target && typeof target.id === 'string' && target.id.indexOf(code + '-cc-') === 0) {
+            preloadSdk();
         }
     }, true);
 
@@ -438,5 +541,8 @@ if (!isset($anaScriptConfig) || !is_array($anaScriptConfig)) {
     try {
         document.dispatchEvent(new CustomEvent(code + ':ready', { detail: api }));
     } catch (e) {}
+
+    // Already the selected (or only) payment method when the page arrives.
+    preloadSdk();
 })();
 </script>

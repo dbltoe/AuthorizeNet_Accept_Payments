@@ -28,7 +28,8 @@ Why it exists (researched 2026-09-13):
 | Decision | Choice | Why |
 |---|---|---|
 | Card entry | Accept.js with the store's own fields (not AcceptUI) | Same look as AIM; card number and CVV inputs carry no `name`, so they can never be posted. SAQ A-EP. AcceptUI (hosted lightbox, SAQ A) is a possible later option. |
-| SDK loading | Built at click time from `js.authorize.net` / `jstest.authorize.net` | Authorize.Net requires the SDK from their host; there is no local copy by design. Loaded on demand so a page with the module unselected never fetches it. |
+| SDK loading | A script tag built in the page from `js.authorize.net` / `jstest.authorize.net`, as soon as the module is the selected method or a card field gets the focus (1.0.7; at click time before) | Authorize.Net requires the SDK from their host; there is no local copy by design. A page with the module unselected never fetches it. |
+| SDK readiness (1.0.7) | Ready = `Accept.dispatchData` is a function AND `window.isReady === true`. A failed download is removed and requested once more; a load that times out (15 s) removes its tag so the next click starts fresh; `loadSdk()` answers exactly once. `tokenize()` retries once, after 1 s, on E_WC_03 / E_WC_14, and a 30 s watchdog frees the button if no answer comes. | Accept.js is a loader: it defines `dispatchData` at once as a stand-in that answers E_WC_03 "Accept.js is not loaded correctly", then fetches AcceptCore.js, which installs the real function and fires the `handshake` event that sets `window.isReady` (the real function answers E_WC_14 until then). Through 1.0.6 a bare `dispatchData` counted as ready, so a first click on a slow connection got E_WC_03 and a later click worked. Forum post #14 (chadlly2003, 2026-12-04); his patch preloaded the SDK, which narrows the window but keeps the same readiness test. |
 | Submit hook | Capture-phase `click` listener on `document` | Runs before the button's inline `onclick`, jQuery's delegated handlers (One Page Checkout) and the form's submit event, so it works on both checkout flows without touching core JS. After tokenizing it re-issues the click, so Zen Cart's own `check_form()` still runs. |
 | Where the JS lives | `checkout_script.php`, emitted inside the payment block | No dependency on how each release finds `jscript_*.php` in plugins; survives One Page Checkout's AJAX re-render of the payment block. |
 | API client | Own 300-line class, no SDK | The official PHP SDK is a Composer tree with its own opinions; the API is four request shapes. Testable with a fake transport. |
@@ -44,7 +45,7 @@ Why it exists (researched 2026-09-13):
 ## 3. File map
 
 ```
-zc_plugins/AuthorizeNetAccept/v1.0.6/
+zc_plugins/AuthorizeNetAccept/v1.0.7/
   manifest.php                               Plugin Manager panel (ReadMe / Settings / Forum Thread / GitHub buttons)
   README.md                                  the store owner's manual (the same file is at the package root)
   admin/authorizenet_accept_readme.php       shows README.md in the admin, superusers only (the ReadMe button)
@@ -71,8 +72,8 @@ for_zen_cart_1.5.8_to_2.0.x/                 uploaded on 1.5.8 - 2.0.x only
    (`authorizenet_accept_descriptor`, `_value`, `_brand`, `_last4`,
    `_expires`), an error box, and the script.
 2. Customer clicks Continue (or OPC Review / Confirm). The capture-phase
-   listener validates locally (Luhn, expiry, CVV length), loads the SDK if
-   needed, calls `Accept.dispatchData`, writes the nonce and card summary into
+   listener validates locally (Luhn, expiry, CVV length), waits for the SDK
+   (normally already preloaded), calls `Accept.dispatchData`, writes the nonce and card summary into
    the carriers, then re-issues the click. Any edit to the card clears the
    nonce; a nonce older than 10 minutes is re-fetched.
 3. `pre_confirmation_check()` reads and validates the carriers (descriptor

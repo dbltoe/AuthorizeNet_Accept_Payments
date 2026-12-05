@@ -66,7 +66,7 @@ check('strict mode', strpos($js, "'use strict'") !== false);
 check('wrapped in an IIFE, nothing global', preg_match('~^\s*\(function \(\) \{~', $js) === 1 && preg_match('~\}\)\(\);\s*$~', $js) === 1);
 check('capture-phase click listener on the document', strpos($js, "document.addEventListener('click', function (event) {") !== false && preg_match('~\}, true\);~', $js) === 1);
 check('the SDK is loaded on demand with the utf-8 charset and a marker', strpos($js, "tag.charset = 'utf-8'") !== false && strpos($js, "setAttribute(marker, '1')") !== false);
-check('the SDK load times out rather than hanging', strpos($js, 'waited >= 15000') !== false);
+check('the SDK load times out rather than hanging', strpos($js, 'var deadline = Date.now() + 15000;') !== false && strpos($js, 'Date.now() >= deadline') !== false);
 check('a hidden radio (single module) counts as selected', strpos($js, "radio.type === 'hidden' || radio.checked === true") !== false);
 check('local validation: Luhn, expiry, CVV length', strpos($js, 'function luhnOk') !== false && strpos($js, 'card.number.length < 13') !== false && strpos($js, 'card.cvv.length < 3') !== false);
 check('the nonce and only the card summary go into the carriers (5 on tokenize, 2 on clear, 5 on a wallet token, 5 on clearing one)', substr_count($js, 'setHidden(code + \'_') === 17 && strpos($js, "setHidden(code + '_value', response.opaqueData.dataValue)") !== false);
@@ -97,7 +97,7 @@ check('alert() only when the box is missing', substr_count($js, 'window.alert(')
 section('the wallet hook (1.0.1)');
 check('a wallet token in the carriers lets the click through untouched', strpos($js, 'if (fresh || walletTokenPresent()) {') !== false);
 check('only a non-Accept descriptor with a value counts as a wallet token', strpos($js, "descriptor !== '' && descriptor !== acceptDescriptor && carrier('value') !== ''") !== false);
-check('the public API is one object under the module code, and nothing else is global', preg_match_all('~\bwindow\[[^\]]+\]\s*=|\bwindow\.[a-zA-Z_]+\s*=~', $js, $globals) === 1 && $globals[0][0] === 'window[code] =');
+check('the public API is one object under the module code, and nothing else is global', preg_match_all('~\bwindow\[[^\]]+\]\s*=(?!=)|\bwindow\.[a-zA-Z_]+\s*=(?!=)~', $js, $globals) === 1 && $globals[0][0] === 'window[code] =');
 foreach (['setWalletToken', 'clearWalletToken', 'hasWalletToken', 'select', 'config'] as $method) {
     check("API method $method", preg_match('~\b' . $method . ':\s*(function|[a-zA-Z]+)~', $js) === 1);
 }
@@ -105,9 +105,26 @@ check('setWalletToken refuses the Accept descriptor and empty values', strpos($j
 check('the token is kept in sessionStorage keyed to the order total, with a lifetime', strpos($js, 'window.sessionStorage.setItem(walletKey') !== false && strpos($js, "String(token.total) !== String(cfg.total)") !== false && strpos($js, '(Date.now() - token.at) > walletTtl') !== false);
 check('a stored token is restored on each render (One Page Checkout redraws the block)', strpos($js, 'var stored = readStoredWallet();') !== false && strpos($js, 'applyWallet(stored);') !== false);
 check('selecting the module is a real radio click, for OPC', strpos($js, 'radio.click();') !== false);
-check('card edits, another payment method, and a submit all drop the wallet token', strpos($js, 'forgetWallet();') !== false && strpos($js, "target.name === 'payment' && target.value !== code") !== false && strpos($js, "form.name === 'checkout_payment' || form.name === 'checkout_confirmation'") !== false);
+check('card edits, another payment method, and a submit all drop the wallet token', strpos($js, 'forgetWallet();') !== false && preg_match('~if \(target && target\.name === \'payment\'\) \{\s*if \(target\.value !== code\) \{\s*clearWalletToken\(\);~', $js) === 1 && strpos($js, "form.name === 'checkout_payment' || form.name === 'checkout_confirmation'") !== false);
 check('an Accept.js tokenization replaces any wallet token', preg_match('~forgetWallet\(\);\s*setHidden\(code \+ \'_descriptor\', response\.opaqueData\.dataDescriptor\)~', $js) === 1);
 check('each render announces itself with a ready event carrying the API', strpos($js, "new CustomEvent(code + ':ready', { detail: api })") !== false);
 check('config() exposes only what a wallet needs: code, total, currency, sandbox', strpos($js, 'return { code: code, total: cfg.total, currency: cfg.currency, sandbox: !!cfg.sandbox };') !== false);
+
+section('the SDK is ready before it is used (1.0.7)');
+check('ready means the real dispatchData: Accept.js sets window.isReady once AcceptCore.js has loaded', strpos($js, "return !!(window.Accept && typeof window.Accept.dispatchData === 'function' && window.isReady === true);") !== false);
+check('nothing else treats a bare dispatchData as ready', substr_count($js, "typeof window.Accept.dispatchData === 'function'") === 1);
+check('loadSdk answers once', strpos($js, 'if (settled) { return; }') !== false && substr_count($js, 'settled = true;') === 1);
+check('a failed download is taken out of the page', strpos($js, 'tag.parentNode.removeChild(tag);') !== false);
+check('and asked for once more, inside the deadline', strpos($js, 'if (requests < 2 && Date.now() + 500 < deadline) {') !== false && strpos($js, 'window.setTimeout(request, 500);') !== false);
+check('a timed-out load leaves no dead tag behind', preg_match('~\} else \{\s*drop\(\);[^\n]*\n\s*onFail\(\);~', $js) === 1);
+check('a second caller listens on the tag that is already there', preg_match('~\} else \{\s*tag\.addEventListener\(\'error\', failed\);~', $js) === 1);
+check('E_WC_03 and E_WC_14 are "not ready", tried once more without a message', strpos($js, 'var acceptNotReady = { E_WC_03: true, E_WC_14: true };') !== false && strpos($js, 'if (notReady && !isRetry) {') !== false && strpos($js, 'tokenize(card, done, true);') !== false);
+check('the second try is the last', substr_count($js, 'tokenize(card, done, true)') === 1);
+check('an answer that never comes frees the button', strpos($js, 'var watchdog = window.setTimeout(function () {') !== false && strpos($js, 'window.clearTimeout(watchdog);') !== false);
+check('a late or repeated answer is ignored', substr_count($js, 'if (answered) { return; }') === 2);
+check('a throwing dispatchData is a failure, not a dead button', preg_match('~try \{\s*window\.Accept\.dispatchData\(secureData, answer\);\s*\} catch \(e\) \{\s*answer\(null\);~', $js) === 1);
+check('the SDK is fetched ahead of the click: on arrival, on selecting the module, on the card fields', substr_count($js, 'preloadSdk();') === 3 && strpos($js, "document.addEventListener('focusin', function (event) {") !== false && strpos($js, "target.id.indexOf(code + '-cc-') === 0") !== false);
+check('never for another payment method, a wallet token, or twice', strpos($js, 'if (state.preloading || !isSelected() || walletTokenPresent() || sdkReady()) {') !== false);
+check('a failed preload is silent', preg_match('~loadSdk\(function \(\) \{ state\.preloading = false; \}, function \(\) \{ state\.preloading = false; \}\);~', $js) === 1);
 
 ana_done('checkout script is sound');

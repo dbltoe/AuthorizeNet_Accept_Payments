@@ -116,7 +116,7 @@ $anaLinks =
     . '</div>';
 
 return [
-    'pluginVersion' => 'v1.0.6',
+    'pluginVersion' => 'v1.0.7',
     'pluginName' => 'Authorize.Net Accept.js Payments',
     'pluginDescription' =>
         'Credit card payments through Authorize.Net\'s current JSON API with Accept.js tokenization, '

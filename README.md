@@ -1,6 +1,6 @@
 # Authorize.Net Accept.js Payments
 
-Version 1.0.6 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
+Version 1.0.7 · Zen Cart 1.5.8 through 3.0.0 · PHP 7.4 through 8.5 · GPL v2 · by myZenCartZone.com (dbltoe)
 
 Card payments through Authorize.Net's current JSON API with Accept.js tokenization: the card number and security code are tokenized in the customer's browser and never posted to your store. It's a drop-in successor to the Authorize.net AIM module that ships with Zen Cart, with the same card fields on the same payment page, plus a transaction history and refund, capture and void tools on the order page.
 
@@ -32,7 +32,7 @@ Don't have a sandbox account yet? Create one at https://developer.authorize.net/
 
 ## Installing
 
-1. Upload the `zc_plugins/AuthorizeNetAccept` folder into your store's `zc_plugins` directory, so that `zc_plugins/AuthorizeNetAccept/v1.0.6/manifest.php` exists. On Zen Cart 2.1.0 and later nothing else needs uploading; no core file is changed.
+1. Upload the `zc_plugins/AuthorizeNetAccept` folder into your store's `zc_plugins` directory, so that `zc_plugins/AuthorizeNetAccept/v1.0.7/manifest.php` exists. On Zen Cart 2.1.0 and later nothing else needs uploading; no core file is changed.
 2. **Zen Cart 1.5.8 through 2.0.x only:** also upload the `includes` folder from the package's `for_zen_cart_1.5.8_to_2.0.x` folder. It adds two files, `includes/modules/payment/authorizenet_accept.php` and `includes/languages/english/modules/payment/lang.authorizenet_accept.php`, that hand off to the plugin; nothing in core is edited. On 2.1.0 and later they're ignored, so they can stay through an upgrade.
 3. Admin > Modules > Plugin Manager: install **Authorize.Net Accept.js Payments**. This creates the transaction table.
 4. Admin > Modules > Payment: install **Authorize.net (Accept.js)** (the **Settings** button in the plugin's Plugin Manager panel opens that page with the module selected), click Edit, enter the three credentials, and choose the Transaction Mode.
@@ -152,9 +152,9 @@ Install this module alongside AIM, test it, then remove AIM under Modules > Paym
 
 ## Upgrading
 
-Upload the new version's folder beside the old one, so both the old folder and `zc_plugins/AuthorizeNetAccept/v1.0.6/` are present, then in Plugin Manager select the plugin and click **Upgrade**. Modules > Payment keeps its settings and credentials. Delete the old version folder afterwards.
+Upload the new version's folder beside the old one, so both the old folder and `zc_plugins/AuthorizeNetAccept/v1.0.7/` are present, then in Plugin Manager select the plugin and click **Upgrade**. Modules > Payment keeps its settings and credentials. Delete the old version folder afterwards.
 
-**Version 1.0.6** replaces readme.html with this guide: the ReadMe button in Plugin Manager now opens it inside the admin, for superusers, in its own window. No payment, checkout or settings changes.
+**Version 1.0.7** fixes an occasional "Accept.js is not loaded correctly" message on the first click of Continue or Confirm, which went away when the customer clicked again. Checkout script only; no payment, settings or database changes.
 
 ## Removing and uninstalling
 
@@ -181,7 +181,7 @@ This plugin is free. If it has saved you time or money, a donation is always wel
 
 ## Changelog
 
-See `CHANGELOG.md`. Version 1.0.6 replaces readme.html with this guide, opened from the ReadMe button in Plugin Manager.
+See `CHANGELOG.md`. Version 1.0.7 fixes an occasional "Accept.js is not loaded correctly" message on the first click at checkout.
 
 ## License
 
