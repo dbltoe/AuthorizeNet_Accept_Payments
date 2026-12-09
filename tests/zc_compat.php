@@ -15,7 +15,7 @@ require __DIR__ . '/_bootstrap.php';
 $PLUGIN = ana_plugin_dir();
 $manifest = require $PLUGIN . '/manifest.php';
 
-$branchDirs = ['v158' => 'zc158', 'v200' => 'zc200', 'v210' => 'zc210', 'v220' => 'zc222', 'v230' => 'zc230', 'v300' => 'zc300'];
+$branchDirs = ['v1.5.8' => 'zc158', 'v2.0.0' => 'zc200', 'v2.1.0' => 'zc210', 'v2.2.0' => 'zc222', 'v2.3.0' => 'zc230', 'v3.0.0' => 'zc300'];
 $LAB = 'F:/zclab/sites';
 
 $available = [];
@@ -102,7 +102,7 @@ foreach ($available as $branch => $dir) {
     $paymentClass = file_get_contents($dir . '/includes/classes/payment.php');
     $langLoader = $dir . '/includes/classes/ResourceLoaders/ArraysLanguageLoader.php';
     $loaderSrc = is_file($langLoader) ? file_get_contents($langLoader) : '';
-    if (in_array($branch, ['v158', 'v200'], true)) {
+    if (in_array($branch, ['v1.5.8', 'v2.0.0'], true)) {
         /* These two are why the bridge files exist: the payment class, Modules > Payment
          * and the order page read the core folders only. The bridge relies on three
          * things they DO have: lang.* array files for modules, plugin extra_datafiles
