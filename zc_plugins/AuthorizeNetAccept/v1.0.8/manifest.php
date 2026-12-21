@@ -116,7 +116,7 @@ $anaLinks =
     . '</div>';
 
 return [
-    'pluginVersion' => 'v1.0.7',
+    'pluginVersion' => 'v1.0.8',
     'pluginName' => 'Authorize.Net Accept.js Payments',
     'pluginDescription' =>
         'Credit card payments through Authorize.Net\'s current JSON API with Accept.js tokenization, '
@@ -126,7 +126,7 @@ return [
         . $anaLinks,
     'pluginAuthor' => 'myZenCartZone.com (dbltoe)',
     'pluginId' => 2459, // Plugins Library ID since 2026-10-06 (the earlier 2261 was shared with another plugin)
-    'zcVersions' => ['v1.5.8', 'v2.0.0', 'v2.1.0', 'v2.2.0', 'v2.3.0', 'v3.0.0'],
+    'zcVersions' => ['v1.5.8', 'v2.0.0', 'v2.0.1', 'v2.0.2', 'v2.1.0', 'v2.1.1', 'v2.2.0', 'v2.2.1', 'v2.2.2', 'v2.2.3', 'v2.3.0', 'v3.0.0'],
     'changelog' => 'changelog.txt',
     'github_repo' => $anaGithubUrl,
     'pluginGroups' => [],

@@ -50,7 +50,7 @@ foreach (['pluginVersion', 'pluginName', 'pluginDescription', 'pluginAuthor', 'p
     check("has $key", array_key_exists($key, $manifest));
 }
 check('declares every release it runs on: v158 onward (1.5.8 - 2.0.x through the bridge files)',
-    $manifest['zcVersions'] === ['v1.5.8', 'v2.0.0', 'v2.1.0', 'v2.2.0', 'v2.3.0', 'v3.0.0']);
+    $manifest['zcVersions'] === ['v1.5.8', 'v2.0.0', 'v2.0.1', 'v2.0.2', 'v2.1.0', 'v2.1.1', 'v2.2.0', 'v2.2.1', 'v2.2.2', 'v2.2.3', 'v2.3.0', 'v3.0.0']);
 check('changelog points at a file that exists', is_file($PLUGIN . '/' . $manifest['changelog']));
 check('the changelog mentions this version', strpos(file_get_contents($PLUGIN . '/' . $manifest['changelog']), $manifest['pluginVersion']) !== false);
 check('pluginVersion matches the directory: ' . $manifest['pluginVersion'], ltrim($manifest['pluginVersion'], 'v') === ltrim($version, 'v'));

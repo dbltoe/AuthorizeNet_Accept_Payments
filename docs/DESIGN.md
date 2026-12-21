@@ -45,7 +45,7 @@ Why it exists (researched 2026-09-13):
 ## 3. File map
 
 ```
-zc_plugins/AuthorizeNetAccept/v1.0.7/
+zc_plugins/AuthorizeNetAccept/v1.0.8/
   manifest.php                               Plugin Manager panel (ReadMe / Settings / Forum Thread / GitHub buttons)
   README.md                                  the store owner's manual (the same file is at the package root)
   admin/authorizenet_accept_readme.php       shows README.md in the admin, superusers only (the ReadMe button)

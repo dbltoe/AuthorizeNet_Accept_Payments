@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.8 (2026-12-20)
+
+- Tested on Zen Cart 2.0.2, 2.1.1 and 2.2.3, which are now in the manifest's list of supported versions.
+- No other changes.
+- Upgrading: put the `v1.0.8` folder beside the old one and click Upgrade in
+  Plugin Manager; Modules > Payment keeps its settings and credentials.
+
 ## v1.0.7 (2026-12-04)
 
 - **Fixed: an occasional "Accept.js is not loaded correctly" on the first
